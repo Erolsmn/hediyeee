@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>İyi ki sen birtanemmm <3</title>
+  <title>İyi ki sen birtanemmm ♥</title>
   <style>
     * {
       box-sizing: border-box;
@@ -37,6 +37,63 @@
       max-width: 100%;
       max-height: 100%;
       background-color: #050505;
+    }
+
+    .frame-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .title-overlay {
+      position: absolute;
+      top: 5.5%;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      padding: 0 12px;
+      line-height: 1.25;
+      font-family: Georgia, "Times New Roman", Garamond, serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: clamp(18px, 4.8vw, 36px);
+    }
+
+    .title-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28em;
+      white-space: nowrap;
+      font-style: normal;
+    }
+
+    .title-text {
+      color: rgb(255, 208, 224);
+      font-style: normal;
+      text-shadow:
+        0 0 8px rgba(255, 180, 210, 0.7),
+        0 0 22px rgba(220, 70, 120, 0.6),
+        0 0 42px rgba(120, 20, 60, 0.5);
+    }
+
+    .title-heart {
+      width: 0.88em;
+      height: 0.88em;
+      flex-shrink: 0;
+      display: block;
+      color: rgb(255, 208, 224);
+      filter:
+        drop-shadow(0 0 6px rgba(255, 180, 210, 0.7))
+        drop-shadow(0 0 16px rgba(220, 70, 120, 0.6))
+        drop-shadow(0 0 32px rgba(120, 20, 60, 0.5));
     }
 
     /* Subtle translucent corner controls */
@@ -118,7 +175,17 @@
 </head>
 <body>
   <div class="stage">
-    <canvas id="sceneCanvas"></canvas>
+    <div class="frame-wrap">
+      <canvas id="sceneCanvas"></canvas>
+      <div class="title-overlay" id="titleOverlay" aria-label="İyi ki sen birtanemmm">
+        <span class="title-inner">
+          <span class="title-text" id="titleText">İyi ki sen birtanemmm</span>
+          <svg class="title-heart" id="titleHeart" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+      </div>
+    </div>
   </div>
 
   <div class="hint" id="hintText">Space: Duraklat/Oynat &bull; R: Baştan Oynat</div>
@@ -1063,6 +1130,9 @@
         constructor(canvas) {
           this.canvas = canvas;
           this.ctx = canvas.getContext("2d", { alpha: false });
+          this.titleOverlay = document.getElementById("titleOverlay");
+          this.titleText = document.getElementById("titleText");
+          this.titleHeart = document.getElementById("titleHeart");
           this.seconds = 0.0;
           this.paused = false;
           this.lastNow = performance.now();
@@ -1182,6 +1252,11 @@
           this.spBuf = new Float32Array(totalCells);
           this.mBuf = new Uint8Array(totalCells);
           this.nearCopy = new Float32Array(totalCells);
+
+          if (this.titleOverlay) {
+            const fontSize = Math.max(18, Math.round((58 * w) / 1080));
+            this.titleOverlay.style.fontSize = `${fontSize}px`;
+          }
 
           this._buildTrail();
         }
@@ -1659,41 +1734,28 @@
         }
 
         _drawTitle(t) {
-          const ctx = this.ctx;
-          const w = this.width, h = this.height;
-          const fontSize = Math.max(22, Math.round((64 * w) / 1080));
-          const text = "İyi ki sen birtanem";
-
+          if (!this.titleText || !this.titleHeart) return;
           const breath = 0.5 + 0.5 * Math.sin(t * 1.6);
           const glow = 0.6 + 0.4 * Math.sin(t * 1.1 + 1.0);
           const r = 255;
           const g = Math.round(180 + 55 * breath);
           const b = Math.round(200 + 45 * glow);
+          const size = Math.max(18, Math.round((58 * this.width) / 1080));
+          const color = `rgb(${r},${g},${b})`;
 
-          ctx.save();
-          ctx.font = `${fontSize}px ${TITLE_FONT}`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
-          const x = w * 0.5;
-          const y = h * 0.055;
+          this.titleText.style.color = color;
+          this.titleText.style.textShadow = [
+            `0 0 ${(size * 0.16).toFixed(1)}px rgba(255, 180, 210, ${(0.75 * breath).toFixed(3)})`,
+            `0 0 ${(size * 0.42).toFixed(1)}px rgba(220, 70, 120, ${(0.65 * glow).toFixed(3)})`,
+            `0 0 ${(size * 0.85).toFixed(1)}px rgba(120, 20, 60, ${(0.55 * glow).toFixed(3)})`,
+          ].join(", ");
 
-          // Multi-layered crimson/pink halo glow
-          ctx.shadowColor = `rgba(120, 20, 60, ${(0.55 * glow).toFixed(3)})`;
-          ctx.shadowBlur = fontSize * 0.85;
-          ctx.fillStyle = `rgba(160, 40, 80, ${(0.35 * glow).toFixed(3)})`;
-          ctx.fillText(text, x, y);
-
-          ctx.shadowColor = `rgba(220, 70, 120, ${(0.65 * glow).toFixed(3)})`;
-          ctx.shadowBlur = fontSize * 0.42;
-          ctx.fillStyle = `rgba(255, 140, 180, ${(0.5 * breath).toFixed(3)})`;
-          ctx.fillText(text, x, y);
-
-          ctx.shadowColor = `rgba(255, 180, 210, ${(0.75 * breath).toFixed(3)})`;
-          ctx.shadowBlur = fontSize * 0.16;
-          ctx.fillStyle = `rgb(${r},${g},${b})`;
-          ctx.fillText(text, x, y);
-
-          ctx.restore();
+          this.titleHeart.style.color = color;
+          this.titleHeart.style.filter = [
+            `drop-shadow(0 0 ${(size * 0.16).toFixed(1)}px rgba(255, 180, 210, ${(0.75 * breath).toFixed(3)}))`,
+            `drop-shadow(0 0 ${(size * 0.42).toFixed(1)}px rgba(220, 70, 120, ${(0.65 * glow).toFixed(3)}))`,
+            `drop-shadow(0 0 ${(size * 0.85).toFixed(1)}px rgba(120, 20, 60, ${(0.55 * glow).toFixed(3)}))`,
+          ].join(" ");
         }
 
         _loop(now) {
